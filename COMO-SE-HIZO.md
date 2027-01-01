@@ -48,7 +48,6 @@ Las primeras pruebas usaron video de IA convertido en puntos y se sentían falsa
 | 1 a 4 | mano real y camino real | lo propio es lo que emociona |
 | 5 y 6 | más escenas; se quitó una rasgadura | quitar algo querido bajó la calificación: ante la duda, sumar |
 | 7 | fotos de la NASA y una luz por cada persona viva | si existe la foto real, no dibujarla |
-| 8 | se cambió una mano con una bolsa | aislada sobre negro se podía leer como algo ilegal; revisar qué más podría parecer cada escena |
 | 9 | 2026, 2027 y sonido real de la calle | el marco del año le da sentido |
 | 10 | doce meses, motor nuevo, 13:29 | con la tarjeta de video se puede filmar todo en media hora |
 

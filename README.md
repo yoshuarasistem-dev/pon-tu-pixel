@@ -2,6 +2,8 @@
 
 **Doce meses. Un minuto por mes. Hecha por todos y para todos. Gratis.**
 
+🚧 **Versión 0.1 · en desarrollo.** La película ya está terminada. El código y los juegos funcionan, pero los seguimos mejorando.
+
 ![Los doce signos alrededor de una luz](img/portada.jpg)
 
 *LA HISTORIA 10* es una película de 13 minutos y 29 segundos hecha con puntos de luz. Hasta 620,000 puntos por cuadro se sueltan de una imagen y forman la siguiente: un ojo, el mar, una calle, unas manos, una vida nueva. No tiene palabras, para que la entienda cualquiera.
@@ -13,7 +15,23 @@
 |---|---|---|---|
 | ![Marzo](img/marzo.jpg) | ![Abril](img/abril.jpg) | ![Septiembre](img/septiembre.jpg) | ![Noviembre](img/noviembre.jpg) |
 
-**In English:** a 13-minute film made of light points, one minute per month, no words. Real footage, NASA photos and math; no AI video generator. The engine is plain Python + PyTorch on a laptop GPU. Free for everyone.
+**In English:** a 13-minute film made of light points, one minute per month, no words. Real footage, NASA photos and math; no AI video generator. The engine is plain Python + PyTorch on a laptop GPU. Free for everyone. **Version 0.1, work in progress:** the film is finished, the code and games are still improving.
+
+## En qué va
+| Parte | Versión | Estado |
+|---|---|---|
+| LA HISTORIA 10, la película | 10 | ✅ Terminada |
+| Motor de puntos de luz | 0.1 | 🚧 Funciona. Falta hacerlo fácil de usar |
+| Baila con Lupe | 2, beta | 🚧 Se puede jugar. Falta probarlo con más gente |
+
+**Lo que estamos pensando mejorar**
+- Que el motor se use con un solo comando y nombres más claros.
+- Que funcione en computadoras más sencillas.
+- Música en el aire: tú solo, con tus instrumentos acomodados como quieras.
+- Una pelea con Lupe, también con la cámara.
+- Que cualquiera pueda poner su propio pixel.
+
+Son ideas, no promesas. ¿Qué le agregarías tú? Escríbelo en *Issues*.
 
 ## Qué hay aquí
 | Carpeta | Qué es |

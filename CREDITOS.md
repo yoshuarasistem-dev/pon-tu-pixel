@@ -5,7 +5,7 @@ Quién participó, qué aportó y por qué. Las personas que salen se nombran so
 | Quién | Qué aportó | Por qué importa | Comprobado en |
 |---|---|---|---|
 | Yoshua | Idea, dirección, cámara, su mano, su sombra y las correcciones de diez versiones | Sin su historia no hay película | guion y tomas |
-| Persona del ojo | Su mirada: abre, regresa en agosto y cierra | Ahí nace y termina el punto dorado | `hornea_ojo.py` |
+| Nutrióloga Carolina Abarca | Su ojo y su mirada: abre, regresa en agosto y cierra | Ahí nace y termina el punto dorado | `hornea_ojo.py` |
 | Persona del puesto | Su mesa de comida en mayo y sus manos en el saludo de junio | Es el trabajo y el encuentro de verdad | `hornea_mesa.py` |
 | La familia de Yoshua | Fueron las primeras en verla completa | Dijeron que ya se podía compartir | lo contó Yoshua |
 | Quien manejaba la calandria | Pasa en mayo, de lejos | Le da vida al barrio | segundo 271 |
