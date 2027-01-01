@@ -1,0 +1,6 @@
+AddType application/wasm .wasm
+AddType application/octet-stream .task
+<IfModule mod_headers.c>
+Header set Content-Security-Policy "connect-src 'self' blob: data:"
+Header set X-Content-Type-Options "nosniff"
+</IfModule>

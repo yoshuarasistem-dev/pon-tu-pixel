@@ -1,0 +1,463 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixeles vivos</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#fff3dc;font-family:Georgia,serif}canvas{position:fixed;inset:0;margin:auto}#t{position:fixed;left:0;right:0;bottom:9%;margin:0;text-align:center;font-size:clamp(17px,2.6vw,38px);opacity:0;text-shadow:0 0 12px #000}</style>
+<canvas id="c"></canvas><p id="t"></p><script src="musica.js"></script><script src="latido.js"></script><script>
+// Una mano real hecha de puntos. Solo la alumbra un puntito dorado. Nada de video.
+const Q = new URLSearchParams(location.search),
+  VER = Q.has("ver"),
+  GE = Q.get("final") === "gente",
+  HU = GE || Q.get("final") === "hueco",
+  c = document.getElementById("c"),
+  g = c.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: VER });
+const sh = (t, s) => {
+  const o = g.createShader(t);
+  g.shaderSource(o, "#version 300 es\nprecision highp float;" + s);
+  g.compileShader(o);
+  if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o));
+  return o
+},
+  prog = (v, f, at) => {
+    const P = g.createProgram();
+    g.attachShader(P, sh(g.VERTEX_SHADER, v));
+    g.attachShader(P, sh(g.FRAGMENT_SHADER, f));
+    (at || []).forEach((n, i) => g.bindAttribLocation(P, i, n));
+    g.linkProgram(P);
+    if (!g.getProgramParameter(P, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(P));
+    const U = {};
+    for (let i = 0, n = g.getProgramParameter(P, g.ACTIVE_UNIFORMS); i < n; i++) {
+      const a = g.getActiveUniform(P, i);
+      U[a.name] = g.getUniformLocation(P, a.name)
+    }
+    return [P, U]
+  };
+const FR = "in vec3 k;out vec4 o;void main(){vec2 h=gl_PointCoord-.5;if(dot(h,h)>.25)discard;o=vec4(k,1.);}";
+const [P, U] = prog(`in vec4 a,b,ca,cb;in vec4 fin;uniform float hueco,junta,u,T,arma,texto,calor,amb,varias,yaw,px,zoom,ola,nub,giro,grande,base;uniform vec3 O;uniform vec2 pal,cam;out vec3 k;
+float ha(float n){n=fract(n*.1031);n*=n+33.33;n*=n+n;return fract(n);}
+vec3 lu(vec4 p){vec2 q=(p.xy*65535.-8192.)/49152.;return vec3(q.x-pal.x,-(q.y-pal.y),p.z*65535./30000.-.27);}
+float lat(float t){float x=fract(t);return smoothstep(0.,.10,x)*exp(-x*7.)*1.5+.55*smoothstep(.28,.38,x)*exp(-max(x-.3,0.)*8.);}
+float sua(float x){x=clamp(x,0.,1.);return x*x*x*(x*(x*6.-15.)+10.);}
+void main(){float i=float(gl_VertexID),I=float(gl_InstanceID);vec4 r=vec4(ha(i+1.),ha(i+7919.),ha(i+15485.),ha(i+32452.));
+ float naz=step(b.w,.5),cc=mix(.1,.9,r.x),t=naz>.5?step(cc,u):u,vis=naz>.5?smoothstep(0.,.1,abs(u-cc)):1.;
+ vec3 p=mix(lu(a),lu(b),t);p.z*=.16;vec2 crudo=vec2(p.x+pal.x,pal.y-p.y);float ang=giro;p.xy=mat2(cos(ang),sin(ang),-sin(ang),cos(ang))*p.xy;
+ vec3 col=mix(ca.rgb,cb.rgb,t);float L=mix(ca.a,cb.a,t);
+ // la muñeca no se corta: se deshace en puntitos
+ float borde=smoothstep(.455,.56,crudo.x+.05*(r.w-.5))*smoothstep(.40,.54,crudo.y);if(varias>.5)borde=max(borde,smoothstep(-.17,-.31,p.y*grande+.06*(r.w-.5)));p*=.80*grande;p.y-=.03;p.xy+=borde*borde*(vec2(r.y-.45,r.z-.95)*.40)*(.3+r.x)+borde*.02*vec2(sin(T*.5+i),cos(T*.4+i*1.3));vis*=1.-borde*step(.35,r.z)*.75;
+ float lejos=0.,enc=1.,esc=1.;
+ if(varias>.5){ // muchas manos: la misma mano real, cada una con su lugar y su tiempo
+  float n=I*5.+base+2.,R=.46*sqrt(n),A=n*2.39996,g2=ha(n+5.);vec2 C=vec2(cos(A),sin(A)*.62)*R;float gi=(ha(n+77.)-.5)*.9+.07*sin(T*(.35+.25*ha(n+9.))+n);p.xy*=1.+.016*lat(T-(ha(n+401.)-.5)*(1.-junta));p.xy=mat2(cos(gi),sin(gi),-sin(gi),cos(gi))*p.xy;if(g2>.5)p.x=-p.x;
+  esc=.62+.3*ha(n+31.);p*=esc;p.xy+=C+.012*vec2(sin(T*.31+n),cos(T*.27+n*1.7));p.z-=.4*R*.3;lejos=R;enc=sua((ola*7.5-R)*.9);vis*=enc;
+ }
+ float cy=cos(yaw),sy=sin(yaw);p.xz=mat2(cy,-sy,sy,cy)*p.xz;
+ float m=sua(arma*1.6-r.x*.45-.15*(p.y+.4));if(varias<.5){float th=r.y*6.2832+T*.06;float rr=sqrt(-2.*log(max(r.w,.0008)));vec3 n=vec3(cos(th)*rr*.62,sin(th)*rr*.34-.10,(r.z-.5)*1.1);vec3 w=p-n;p=mix(n,p,m)+vec3(-w.y,w.x,0.)*sin(m*3.1416)*.16;}
+ vec3 D=p-O;float d2=dot(D,D),luz=1./(1.+d2*46.)+.16/(1.+d2*5.),re=pow(L,1.7)*1.35;
+ float ca2=smoothstep(0.,.12,calor*1.1-length(D.xy)-.05*r.x);if(varias>.5)ca2=1.;
+ vec3 fria=vec3(.30,.42,.62)*re,tib=col*col*vec3(1.35,.86,.56)*(.45+re);
+ k=fria*amb+mix(fria*vec3(1.2,1.1,.9),tib,ca2)*luz*(.85+.35*ca2)+tib*ca2*(.13+.95*min(ola,1.));
+ if(varias>.5){float tono=ha(I*5.+base+61.);k=tib*mix(vec3(.34,.25,.20),vec3(1.05,1.,.95),tono)*(.15+.75*enc)*mix(1.,.35,smoothstep(1.,5.5,lejos));}
+ if(varias<.5)k*=mix(1.,.50,max(smoothstep(.9,.4,zoom),smoothstep(0.,.05,texto)))*mix(1.,.55,smoothstep(0.,.35,texto)*step(8.,base));k=mix(vec3(.16,.20,.30)*(.3+r.x),k,max(m,varias));
+ // final: los mismos puntos escriben 2027
+ float f=sua(texto*1.75-r.z*.55-.2*min(abs(fin.x),1.));vec2 v=p.xy;vec2 hoy=mix(fin.xy,fin.zw,sua(hueco*1.7-length(fin.xy-vec2(0.,-.05))*1.5));hoy+=normalize(fin.zw+1e-4)*.006*lat(T)*hueco*exp(-length(fin.xy-fin.zw)*0.);vec2 dd=hoy-v;v=mix(v,hoy,f)+vec2(-dd.y,dd.x)*sin(f*3.1416)*(.12+.3*(r.x-.5));v+=f*.0025*vec2(sin(T*.8+i),cos(T*.7+i*1.7));k=1.-exp(-k*1.25);vec3 cf=mix(vec3(1.,.66,.30),vec3(1.,.90,.72),r.x)*(.35+.65*r.y);if(base>8.){float cam2=length(fin.xy-fin.zw);vec2 e=v-O.xy;cf=mix(tib*.55+vec3(.10,.055,.022)*(.4+r.y),cf,.10+.55*smoothstep(.0,.05,cam2)*hueco)*(1.+vec3(.30,.17,.06)*exp(-dot(e,e)*7.)*calor*(1.-hueco))*.72*(1.-.62*smoothstep(.40,1.05,length(v)));}k=mix(k,cf,f);if(varias>.5)k*=1.-sua(texto*2.6-.5*r.x);
+ k*=nub;vec2 s=(v-cam)*zoom;gl_Position=vec4(s*vec2(1.125,2.),clamp(-p.z*.3,-.9,.9),1.);gl_PointSize=max(px*mix(1.,.95,f)*vis*mix(1.,zoom*esc,varias),.0);if(vis<.03)gl_Position=vec4(9.);}`, FR, ["a", "b", "ca", "cb", "fin"]);
+// polvo: otros puntitos que pasan de largo
+const [PD, UD] = prog(`uniform float T,al,px;out vec3 k;float ha(float n){n=fract(n*.1031);n*=n+33.33;n*=n+n;return fract(n);}void main(){float i=float(gl_VertexID);vec4 r=vec4(ha(i+3.),ha(i+911.),ha(i+5077.),ha(i+20011.));vec2 p=vec2(fract(r.x+T*(.004+.010*r.z)*(r.w>.5?1.:-1.))*2.6-1.3,r.y*2.2-1.1+.05*sin(T*.2+i));gl_Position=vec4(p,.95,1.);gl_PointSize=px*(.7+1.1*r.z);k=vec3(.42,.52,.75)*(.08+.42*r.z*r.z)*al*smoothstep(1.3,1.,abs(p.x));}`, FR);
+const [PO, UO] = prog("void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}", `uniform vec2 tam;uniform vec4 oro;out vec4 o;void main(){vec2 p=(gl_FragCoord.xy-.5*tam)/tam.y*2.-oro.xy;float n=length(p)/oro.w;o=vec4(oro.z*(vec3(1.,.70,.26)*(exp(-n*n*420.)*.8+exp(-n*9.)*.26+exp(-n*3.2)*.06)+vec3(1.,.95,.8)*smoothstep(.022,.010,n)/max(1.,oro.w*oro.w)),1.);}`);
+// Tierra real: los puntos toman el color de la foto de la NASA. pg: vista (longitud y latitud del centro)
+const ESF = `uniform float lo0,la0;vec3 gira(vec3 q){float l=lo0;q.xz=mat2(cos(l),sin(l),-sin(l),cos(l))*q.xz;float c=cos(la0),s=sin(la0);q.yz=mat2(c,s,-s,c)*q.yz;return q;}`;
+const [PT, UT] = GE ? prog(`uniform float lo0,la0,rad,junto,px,dia,T;uniform vec2 cen;uniform sampler2D mapa;out vec3 k;float ha(float n){n=fract(n*.1031);n*=n+33.33;n*=n+n;return fract(n);}
+void main(){float i=float(gl_VertexID);vec3 r=vec3(ha(i+1.),ha(i+7919.),ha(i+15485.));uint I=uint(gl_VertexID);vec2 d=(vec2(float(I*3242174889u),float(I*2447445414u))/4294967296.*2.-1.+(r.xy-.5)*.004)*1.07;float R=length(d);float z=sqrt(max(0.,1.-R*R));vec3 q=vec3(d,z);
+ float c=cos(la0),s=sin(la0);q=vec3(q.x,q.y*c+q.z*s,-q.y*s+q.z*c);float la=asin(clamp(q.y,-1.,1.)),lo=lo0+atan(q.x,q.z);vec3 f=textureLod(mapa,vec2(lo/6.2831853+.5,.5-la/3.1415927),0.).rgb;f=pow(f,vec3(1.55))*1.25;
+ float bo=smoothstep(1.,.975,R),luz=(.16+.84*pow(max(z,0.),.6))*(1.-.38*clamp(d.x*.7-d.y*.2,0.,1.));vec3 aire=vec3(.22,.46,1.)*(R<1.?.30*exp(-pow((1.-R)/.06,2.)):.34*exp(-(R-1.)/.018));
+ k=(f*luz*bo+aire*(.8-.4*d.x))*dia;k=1.-exp(-k*1.25);
+ float e=clamp(junto*1.5-r.x*.5,0.,1.);e=e*e*(3.-2.*e);float g=r.y*6.2832+T*.3;d=mix(vec2(cos(g),sin(g))*r.z*.25,d,e)+vec2(-d.y,d.x)*sin(e*3.1416)*.35;d+=.0022*vec2(sin(T*.7+i),cos(T*.6+i*1.7));
+ vec2 v=cen+d*rad;gl_Position=vec4(v*vec2(1.125,2.),.5,1.);gl_PointSize=px*smoothstep(0.,.06,junto);if(junto<=0.||dia<=0.||R>1.07)gl_Position=vec4(9.);}`, FR) : [],
+  // cada lugar suma a toda la gente que vive ahi; lo que se guarda en cada pixel es cuantas personas caen en el
+  [PG, UG] = GE ? prog(`in uvec2 lug;in uint gen;uniform float lo0,la0,rad,ola,tras,T;uniform vec2 cen;out float n;float ha(float n){n=fract(n*.1031);n*=n+33.33;n*=n+n;return fract(n);}
+void main(){float i=float(gl_VertexID);float lo=(float(lug.x)+ha(i+3.))/3600.*6.2831853-3.1415927,la=(float(lug.y)+ha(i+77.))/1800.*3.1415927-1.5707963,cl=cos(la);
+ float gd=acos(clamp(sin(la)*.35298+cl*.93563*cos(lo+1.80380),-1.,1.)),ve=smoothstep(0.,.22,ola-gd-.10*ha(i+9.));   // la ola sale de Guadalajara
+ float x=cl*sin(lo-lo0),z=cl*cos(lo-lo0),y=sin(la),c=cos(la0),s=sin(la0);vec3 q=vec3(x,y*c-z*s,y*s+z*c);float fr=mix(smoothstep(-.01,.12,q.z),1.,tras);
+ vec2 v=cen+q.xy*rad*(1.+.006*exp(-fract(T)*6.)*smoothstep(0.,.1,fract(T)));n=float(gen)*ve*fr/1000.;gl_Position=vec4(v*vec2(1.125,2.),0.,1.);gl_PointSize=1.;if(ve*fr<.002)gl_Position=vec4(9.);}`, "in float n;out vec4 o;void main(){o=vec4(n,0.,0.,1.);}", ["lug", "gen"]) : [],
+  [PL, UL] = GE ? prog("void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}", `uniform sampler2D G;uniform float al,ese;out vec4 o;float f(float n){return pow(n*ese,.47);}void main(){ivec2 p=ivec2(gl_FragCoord.xy);float a=0.,b=0.,w=0.,W=0.;for(int y=-6;y<=6;y++)for(int x=-6;x<=6;x++){float d=float(x*x+y*y);if(d>40.)continue;float n=texelFetch(G,p+ivec2(x,y),0).r,u=exp(-d*.95),v=exp(-d*.085);a+=n*u;w+=u;b+=n*v;W+=v;}
+ float L=f(a/w)*.36,H=f(b/W)*.10;vec3 c=mix(vec3(1.,.52,.16),vec3(1.,.90,.66),clamp(L*.62,0.,1.))*L+vec3(1.,.46,.14)*H;o=vec4((1.-exp(-c*1.15))*al,1.);}`) : [];
+let TM, VG, NG = 0, FB, TF, FW = 0, FH = 0, VV;
+function gente(T, W, H, cen) {
+  const pu = W / 1280,
+    R = Math.PI / 180,
+    rad = K(T, [97, .03], [103.5, .098]) + K(T, [102.5, 0], [111.5, .292]),
+    lo = (K(T, [103, -108], [131, 72]) + (T - 111) * .9) * R,
+    la = K(T, [98, 8], [116, 16], [131, 20]) * R,
+    dia = K(T, [97, 0], [101, 1], [107.5, 1], [113.5, .34], [121, .22], [127, 0]),
+    ola = K(T, [106.5, -.1], [123.5, 3.55]),
+    tras = K(T, [120.5, 0], [127, 1]);
+  g.disable(g.DEPTH_TEST);
+  g.disable(g.BLEND);
+  g.bindVertexArray(VV);
+  g.useProgram(PT);
+  g.activeTexture(g.TEXTURE0);
+  g.bindTexture(g.TEXTURE_2D, TM);
+  g.uniform1i(UT.mapa, 0);
+  for (const [n, x] of Object.entries({ lo0: lo, la0: la, rad, junto: K(T, [96.5, 0], [102.5, 1]), px: pu * (1.25 + 3.4 * rad), dia, T })) g.uniform1f(UT[n], x);
+  g.uniform2f(UT.cen, ...cen);
+  g.drawArrays(g.POINTS, 0, 150000);
+  g.enable(g.BLEND);
+  if (T > 107) {
+    if (FW !== W || FH !== H) {
+      FW = W;
+      FH = H;
+      g.bindTexture(g.TEXTURE_2D, TF);
+      g.texImage2D(g.TEXTURE_2D, 0, g.R32F, W, H, 0, g.RED, g.FLOAT, null);
+      for (const q of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, q, g.NEAREST)
+    }
+    g.bindFramebuffer(g.FRAMEBUFFER, FB);
+    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, TF, 0);
+    g.clearColor(0, 0, 0, 1);
+    g.clear(g.COLOR_BUFFER_BIT);
+    g.blendFunc(g.ONE, g.ONE);
+    g.useProgram(PG);
+    for (const [n, x] of Object.entries({ lo0: lo, la0: la, rad, ola, tras, T })) if (UG[n]) g.uniform1f(UG[n], x);
+    g.uniform2f(UG.cen, ...cen);
+    g.bindVertexArray(VG);
+    g.drawArrays(g.POINTS, 0, NG);
+    if (window.CUENTA) {
+      const a = new Float32Array(W * H * 4);
+      g.readPixels(0, 0, W, H, g.RGBA, g.FLOAT, a);
+      let t = 0, u = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        t += a[i];
+        if (a[i] > 0) u++
+      }
+      window.CUENTA = [Math.round(t * 1000), u]
+    }
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    g.bindVertexArray(VV);
+    g.bindTexture(g.TEXTURE_2D, TF);
+    g.useProgram(PL);
+    g.uniform1i(UL.G, 0);
+    g.uniform1f(UL.ese, .0145 * (W / 1280) ** 2);
+    g.uniform1f(UL.al, 1);
+    g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR);
+    g.drawArrays(g.TRIANGLES, 0, 3)
+  }
+  g.bindVertexArray(null);
+  // la primera luz: tu puntito, en Guadalajara
+  const la1 = 20.67 * R,
+    lo1 = -103.35 * R,
+    x = Math.cos(la1) * Math.sin(lo1 - lo),
+    z0 = Math.cos(la1) * Math.cos(lo1 - lo),
+    y0 = Math.sin(la1),
+    y = y0 * Math.cos(la) - z0 * Math.sin(la),
+    z = y0 * Math.sin(la) + z0 * Math.cos(la);
+  return [(cen[0] + x * rad) * 2, (cen[1] + y * rad) * 2, K(T, [104.5, 0], [107, 1], [111, .9], [114.5, 0]) * Math.max(0, Math.min(1, z / .25))]
+}
+let J, PJ, PB = [], B = [], TB, TOT = GE ? 131 : HU ? 112 : 86, T = 0, ult = 0, N = 0;
+const K = (t, ...p) => {
+  let i = 0;
+  while (i < p.length - 2 && t > p[i + 1][0]) i++;
+  const [a, b] = [p[i], p[i + 1]], u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), s = u * u * u * (u * (u * 6 - 15) + 10);
+  return a[1] + (b[1] - a[1]) * s
+};
+const F = []; // sin palabras: es para todo el mundo
+// hueco: la silueta sale de la mano real abierta; los puntos de adentro se hacen a un lado
+function hueco(Z, A) {
+  const e = document.createElement("canvas"),
+    w = e.width = 640,
+    h = e.height = 360,
+    x = e.getContext("2d", { willReadFrequently: true }),
+    pa = J.palma[0],
+    co = Math.cos(-.70),
+    si = Math.sin(-.70),
+    E = .90,
+    CX = .02,
+    CY = -.10,
+    cr = (X, Y) => {
+      const u = (X - CX) / E, v = (Y - CY) / E;
+      return [co * u + si * v + pa[0], pa[1] - (-si * u + co * v)]
+    },
+    sm = (a, b, t) => {
+      t = Math.max(0, Math.min(1, (t - a) / (b - a)));
+      return t * t * (3 - 2 * t)
+    };
+  x.fillStyle = "#fff";
+  for (let i = 0; i < N; i += 2) {
+    if (A[i * 4 + 3] < 0) continue;
+    const qx = (A[i * 4] - 8192) / 49152 - pa[0], qy = -((A[i * 4 + 1] - 8192) / 49152 - pa[1]), X = (co * qx - si * qy) * E + CX, Y = (si * qx + co * qy) * E + CY;
+    x.fillRect(X * h + w / 2 - 1.5, h / 2 - Y * h - 1.5, 3, 3)
+  }
+  x.beginPath();
+  [[-.150, -.10], [-.140, -.42], [.045, -.42], [.066, -.05], [.085, .07], [-.06, .04]].forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * h + w / 2, h / 2 - b * h));
+  x.fill();
+  const e2 = document.createElement("canvas");
+  e2.width = w;
+  e2.height = h;
+  const x2 = e2.getContext("2d", { willReadFrequently: true });
+  x2.filter = "blur(2.2px)";
+  x2.drawImage(e, 0, 0);
+  const M = x2.getImageData(0, 0, w, h).data, d = (q, y) => q >= 0 && y >= 0 && q < w && y < h && M[(y * w + q) * 4 + 3] > 110, O = [];
+  for (let y = 1; y < h - 1; y++)for (let q = 1; q < w - 1; q++)if (d(q, y) && !(d(q - 1, y) && d(q + 1, y) && d(q, y - 1) && d(q, y + 1))) O.push((q - w / 2) / h, (h / 2 - y) / h);
+  for (let i = 0; i < N; i++) {
+    const X = (azar() - .5) * 2.5, Y = (azar() - .5) * 1.4;
+    Z[i * 4] = X;
+    Z[i * 4 + 1] = Y;
+    let fx = X, fy = Y;
+    if (d(Math.round(X * h + w / 2), Math.round(h / 2 - Y * h)) && (() => {
+      const [a, b] = cr(X, Y);
+      return azar() > sm(-.20, -.40, Y)
+    })()) {
+      let m = 9, bx = 0, by = 0;
+      for (let j = 0; j < O.length; j += 2) {
+        const a = O[j] - X, b = O[j + 1] - Y, q = a * a + b * b;
+        if (q < m) {
+          m = q;
+          bx = O[j];
+          by = O[j + 1]
+        }
+      }
+      const l = Math.sqrt(m) || 1e-3, s = .001 - Math.log(1 - azar()) * .012, g = Math.atan2(by - Y, bx - X) + (azar() - .5) * 2.2;
+      fx = bx + (azar() - .5) / h * 2 + Math.cos(g) * s;
+      fy = by + (azar() - .5) / h * 2 + Math.sin(g) * s
+    }
+    Z[i * 4 + 2] = fx;
+    Z[i * 4 + 3] = fy
+  }
+}
+const lat = t => {
+  const x = t % 1, q = (a, b) => {
+    const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return u * u * (3 - 2 * u)
+  };
+  return q(0, .1) * Math.exp(-x * 7) * 1.5 + .55 * q(.28, .38) * Math.exp(-Math.max(x - .3, 0) * 8)
+};
+let sem = 2027;
+const azar = () => {
+  sem = (Math.imul(sem, 1664525) + 1013904223) >>> 0;
+  return sem / 4294967296
+};
+function ajusta() {
+  const d = VER ? 1 : Math.min(devicePixelRatio || 1, 1.5),
+    w = VER ? 1280 : Math.round(Math.min(innerWidth, innerHeight * 16 / 9) * d),
+    h = Math.round(w * 9 / 16);
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+    c.style.width = w / d + "px";
+    c.style.height = h / d + "px"
+  }
+}
+function dib(T) {
+  ajusta();
+  const W = c.width, H = c.height, n1 = J.claves - 1, pu = W / 1280;
+  // cerrada=1, abierta=0. La mano se abre, lo cuida y lo suelta
+  const mano = K(T, [0, 1], [23, 1], [33, .0], [42, .0], [48, .80], [52, .80], [58, 0], [90, 0]),
+    s = Math.min(mano * n1, n1 - 1e-4),
+    k = Math.floor(s);
+  const ox = K(T, [0, -.55], [7, -.20], [13, .38], [19, .02], [24, 0], [34, -.045], [43, -.045], [48, -.05], [52, -.05], [60, 0], [66, 0], [76, .0], [84, HU ? -.045 : 0]) + .012 * Math.sin(T * .6),
+    oy = K(T, [0, .30], [7, .42], [13, .05], [19, .44], [26, .40], [34, .12], [43, .12], [48, .17], [53, .17], [60, .16], [68, .62], [82, HU ? .0 : 0]) + .010 * Math.sin(T * .83),
+    oz = K(T, [0, .25], [26, .25], [34, .20], [60, .22]);
+  const oi = K(T, [0, 0], [2.5, 1], [11, 1], [15, .45], [20, .75], [27, 1], [34, 1], [37, 1.25], [48, .9], [52, .95], [58, 1.2], ...(HU ? [[85, 1.1], [93, .6], [100, 0]] : [[82, 1.2], [85.5, 0]])),
+    zoom = K(T, [0, 1], [24, 1.0], [40, 1.16], [52, 1.22], [56, 1.12], [67, .36], [72, .36], [78, 1]),
+    fuera = GE ? K(T, [0, 1], [104.5, 1], [110, 0]) : Math.min(1, (TOT - T) / (HU ? 5 : 2)),
+    lejos = GE ? K(T, [0, 1], [102.5, 1], [111, 9]) : 1,
+    cen = GE ? [K(T, [0, -.045], [102.5, -.045], [110, 0]), 0] : [0, 0];
+  g.viewport(0, 0, W, H);
+  g.clearColor(0, 0, .004, 1);
+  g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+  g.enable(g.DEPTH_TEST);
+  g.disable(g.BLEND);
+  g.useProgram(PD);
+  g.uniform1f(UD.T, T);
+  g.uniform1f(UD.al, K(T, [0, 0], [4, .7], [16, .8], [40, .35], [70, .35], [78, .5], [85, 0], ...(GE ? [[104, 0], [112, .55]] : [])));
+  g.uniform1f(UD.px, 1.6 * pu);
+  g.drawArrays(g.POINTS, 0, 1400);
+  if (T > 4 && fuera > .003) {
+    g.useProgram(P);
+    g.uniform1f(U.nub, K(T, [0, 0], [4, 0], [13, 1], [70, 1]) * fuera);
+    g.useProgram(P);
+    [[0, B[k], 0, 4], [1, B[k + 1], 0, 4], [2, B[k], 1, 4], [3, B[k + 1], 1, 4]].forEach(([l, b, q]) => {
+      g.bindBuffer(g.ARRAY_BUFFER, b);
+      g.enableVertexAttribArray(l);
+      g.vertexAttribPointer(l, 4, q ? g.UNSIGNED_BYTE : g.UNSIGNED_SHORT, true, 0, q ? N * 8 : 0)
+    });
+    g.bindBuffer(g.ARRAY_BUFFER, TB);
+    g.enableVertexAttribArray(4);
+    g.vertexAttribPointer(4, 4, g.FLOAT, false, 0, 0);
+    const pa = J.palma[0], tx = HU ? K(T, [0, 0], [69, 0], [86, 1]) : K(T, [0, 0], [70, 0], [79, 1]);
+    g.uniform1f(U.u, s - k);
+    g.uniform1f(U.T, T);
+    g.uniform1f(U.arma, K(T, [0, 0], [9, 0], [23, 1]));
+    g.uniform1f(U.texto, tx);
+    g.uniform1f(U.calor, K(T, [0, 0], [34, 0], [43, 1.3]));
+    g.uniform1f(U.amb, K(T, [0, .05], [13, .05], [24, .30], [34, .20], [60, .12]) * fuera);
+    g.uniform1f(U.yaw, .26 * Math.sin(T * .19 - .6) * K(T, [0, 1], [56, 1], [62, .3]));
+    g.uniform1f(U.px, 2.5 * pu);
+    g.uniform1f(U.zoom, zoom * lejos);
+    g.uniform3f(U.O, ox, oy, oz);
+    g.uniform2f(U.pal, pa[0], pa[1]);
+    g.uniform2f(U.cam, GE && T > 100 ? -.045 - cen[0] / lejos : 0, K(T, [0, .02], [60, .02], [67, 0]));
+    g.uniform1f(U.ola, K(T, [0, 0], [56, 0], [69, 1.1]));
+    g.uniform1f(U.giro, -.70);
+    g.uniform1f(U.grande, 1);
+    g.uniform1f(U.varias, 0);
+    g.uniform1f(U.base, HU ? 9 : 0);
+    g.uniform1f(U.hueco, HU ? K(T, [0, 0], [86, 0], [98, 1]) : 0);
+    g.uniform1f(U.junta, LATIDO.junta(T));
+    g.drawArrays(g.POINTS, 0, N);
+    if (T > 56.5 && T < (HU ? 82 : 77)) {
+      g.uniform1f(U.varias, 1);
+      g.uniform1f(U.px, 4.6 * pu);
+      g.uniform1f(U.u, 0);
+      PB.forEach((b, i) => {
+        g.bindBuffer(g.ARRAY_BUFFER, b);
+        [0, 1].forEach(l => g.vertexAttribPointer(l, 4, g.UNSIGNED_SHORT, true, 0, 0));
+        [2, 3].forEach(l => g.vertexAttribPointer(l, 4, g.UNSIGNED_BYTE, true, 0, PJ.n * 8));
+        const a = PJ.palma[i];
+        g.uniform2f(U.pal, a[0], a[1]);
+        g.uniform1f(U.giro, PJ.giro[i]);
+        g.uniform1f(U.grande, Math.sqrt(235000 / a[2]));
+        g.uniform1f(U.base, i);
+        g.drawArraysInstanced(g.POINTS, 0, PJ.n, 14)
+      })
+    }
+  }
+  g.disable(g.DEPTH_TEST);
+  g.enable(g.BLEND);
+  g.blendFunc(g.ONE, g.ONE);
+  g.useProgram(PO);
+  g.uniform2f(UO.tam, W, H);
+  const cy = K(T, [0, .02], [60, .02], [67, 0]), HX = window.HUECO;
+  const q = HU ? 0 : K(T, [0, 0], [77, 0], [82, 1]);
+  let GD = null;
+  if (GE && T > 96.5) {
+    GD = gente(T, W, H, cen);
+    g.enable(g.BLEND);
+    g.blendFunc(g.ONE, g.ONE);
+    g.useProgram(PO);
+    g.uniform2f(UO.tam, W, H)
+  }
+  g.uniform4f(UO.oro, (ox * zoom) * 2 * (1 - q) + HX[0] * 2 * q, ((oy - cy) * zoom) * 2 * (1 - q) + HX[1] * 2 * q, oi * (.97 + .03 * Math.sin(T * 1.1)), (1 + .05 * lat(T)) * (HU ? K(T, [0, 1], [56, 1], [67, .7], [84, .75], [99, 4.5]) : K(T, [0, 1], [56, 1], [67, .7], [80, .62])));
+  g.drawArrays(g.TRIANGLES, 0, 3);
+  if (GD && GD[2] > 0) {
+    g.uniform4f(UO.oro, GD[0], GD[1], GD[2], .62 * (1 + .05 * lat(T)));
+    g.drawArrays(g.TRIANGLES, 0, 3)
+  }
+  const o = document.getElementById("t"), f = F.find(f => T > f[0] && T < f[1]);
+  if (f) {
+    o.textContent = f[2];
+    o.style.opacity = Math.min(1, (T - f[0]) / 1.3, (f[1] - T) / 1.3)
+  } else o.style.opacity = 0
+}
+function va(t) {
+  requestAnimationFrame(va);
+  if (document.hidden) {
+    ult = t;
+    return
+  }
+  if (t - ult < 31) return;
+  T += Math.min(.05, (t - ult) / 1000);
+  ult = t;
+  const rl = LATIDO.reloj();
+  if (rl !== null) T = rl;
+  if (T > TOT) T = 0;
+  dib(T)
+}
+window.ESC = { get T() { return T }, TOT, HU };
+window.pronto = (async () => {
+  J = await (await fetch("mano.json", { cache: "no-store" })).json();
+  N = J.n;
+  const D = await (await fetch("mano.bin", { cache: "no-store" })).arrayBuffer();
+  for (let i = 0; i < J.claves; i++) {
+    const b = g.createBuffer();
+    g.bindBuffer(g.ARRAY_BUFFER, b);
+    g.bufferData(g.ARRAY_BUFFER, new Uint8Array(D, i * N * 12, N * 12), g.STATIC_DRAW);
+    B.push(b)
+  }
+  PJ = await (await fetch('poses.json', { cache: 'no-store' })).json();
+  PJ.giro = [-.22, -.70, -.22, -.75, -.12];
+  const PD2 = await (await fetch('poses.bin', { cache: 'no-store' })).arrayBuffer();
+  for (let i = 0; i < PJ.palma.length; i++) {
+    const b = g.createBuffer();
+    g.bindBuffer(g.ARRAY_BUFFER, b);
+    g.bufferData(g.ARRAY_BUFFER, new Uint8Array(PD2, i * PJ.n * 12, PJ.n * 12), g.STATIC_DRAW);
+    PB.push(b)
+  }
+  const e = document.createElement("canvas");
+  e.width = 1280;
+  e.height = 720;
+  const x = e.getContext("2d");
+  x.font = "700 330px Georgia";
+  x.textAlign = "center";
+  x.textBaseline = "middle";
+  x.fillText("2027", 640, 360);
+  const I = x.getImageData(0, 0, 1280, 720).data, V = [];
+  window.HUECO = [.30, .02];
+  let mj = 9;
+  for (let y = 0; y < 720; y += 1)for (let q = 0; q < 1280; q += 1)if (I[(y * 1280 + q) * 4 + 3] > 128) {
+    const X = (q - 640) / 720, Y = (360 - y) / 720;
+    V.push(X, Y)
+  }
+  let bx = 0, by = 0;
+  for (let i = 0; i < V.length; i += 2) {
+    const d = Math.hypot(V[i] - .52, V[i + 1] - .02);
+    if (d < mj) {
+      mj = d;
+      bx = V[i];
+      by = V[i + 1]
+    }
+  }
+  HUECO = [bx, by];
+  const Z = new Float32Array(N * 4);
+  if (!HU) for (let i = 0; i < N; i++) {
+    let j, q = 0;
+    do { j = (azar() * V.length / 2 | 0) * 2 } while (Math.hypot(V[j] - bx, V[j + 1] - by) < .016 && q++ < 20);
+    Z[i * 4] = Z[i * 4 + 2] = V[j] + (azar() - .5) / 720;
+    Z[i * 4 + 1] = Z[i * 4 + 3] = V[j + 1] + (azar() - .5) / 720
+  } else hueco(Z, new Uint16Array(D, 0, N * 4));
+  TB = g.createBuffer();
+  g.bindBuffer(g.ARRAY_BUFFER, TB);
+  g.bufferData(g.ARRAY_BUFFER, Z, g.STATIC_DRAW);
+  if (GE) {
+    VV = g.createVertexArray();
+    const im = await createImageBitmap(await (await fetch("tierra.jpg")).blob());
+    TM = g.createTexture();
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, TM);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    if (!g.getExtension("EXT_color_buffer_float") || !g.getExtension("EXT_float_blend")) throw Error("esta tarjeta no suma a la gente");
+    TF = g.createTexture();
+    FB = g.createFramebuffer();
+    const D2 = await (await fetch("gente.bin")).arrayBuffer();
+    NG = D2.byteLength / 8;
+    VG = g.createVertexArray();
+    g.bindVertexArray(VG);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, D2, g.STATIC_DRAW);
+    g.enableVertexAttribArray(0);
+    g.vertexAttribIPointer(0, 2, g.UNSIGNED_SHORT, 8, 0);
+    g.enableVertexAttribArray(1);
+    g.vertexAttribIPointer(1, 1, g.UNSIGNED_INT, 8, 4);
+    g.bindVertexArray(null)
+  }
+  T = +(Q.get("t") || 0);
+  if (!VER) requestAnimationFrame(va)
+})();
+pronto.catch(e => {
+  const o = document.getElementById("t");
+  o.style.opacity = 1;
+  o.textContent = String(e)
+});
+if (!VER) {
+  const b = document.createElement("script");
+  b.src = "musica-barra.js";
+  document.body.append(b);
+  let an = null;
+  setInterval(async () => {
+    try {
+      const t = await (await fetch("coord2/lista.json", { cache: "no-store" })).text();
+      if (an !== null && t !== an) {
+        if (window.sonando && sonando()) return;
+        location.reload()
+      }
+      an = t
+    } catch { }
+  }, 4000)
+}
+</script></html>

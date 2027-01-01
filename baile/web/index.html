@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080c24">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<title>Baila con Lupe</title><meta name="description" content="Lupe te enseña los pasos y tú los copias frente a la cámara. De 1 a 4 personas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23080c24'/%3E%3Crect x='7' y='9' width='18' height='15' rx='4' fill='%23fff'/%3E%3Crect x='4' y='6' width='24' height='4' rx='2' fill='%23ffb02e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<video id="ojo" playsinline muted hidden></video><canvas id="tres" hidden></canvas>
+<canvas id="lienzo" aria-label="Lupe bailando en el escenario"></canvas>
+<div id="marca" hidden><b id="puntos">0</b><span id="racha"></span></div>
+<p id="aviso" role="status" aria-live="polite"></p>
+<nav id="mandos" hidden><button id="bSon" aria-pressed="true">Música</button><button id="bGraba">Grabar 30 s</button><button id="bSale">Salir</button></nav>
+<section id="fin" hidden aria-live="polite"><h2 id="titulo"></h2><ol id="quien"></ol><button id="bOtra" class="grande">Otra vez</button><button id="bMenu" class="chico">Cambiar de canción</button></section>
+<main id="portada">
+  <h1>Baila con Lupe</h1>
+  <p>Lupe pone los pasos y tú los copias frente a la cámara. De 1 a 4 personas.</p>
+  <div id="canciones" role="group" aria-label="Canción"><button data-c="cumbia" aria-pressed="true">Cumbia de la Pista</button><button data-c="neon" aria-pressed="false">Luz de Neón</button><button data-c="salta" aria-pressed="false">Salta</button></div>
+  <button id="bCam" class="grande" disabled>Cargando a Lupe…</button>
+  <div class="mas"><button id="bVer" class="chico" disabled>Ver los pasos</button><button id="bImita" class="chico" disabled>Que Lupe me imite</button></div>
+  <small>El video se queda en este equipo: no se guarda ni se manda.</small>
+</main>
+<script type="module" src="baila.js"></script>
+</body>
+</html>

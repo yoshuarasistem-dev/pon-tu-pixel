@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.mp4
+*.webm
+*.pt
+*.npy
+*.wav
+.env*
+.hecho-por-arma
