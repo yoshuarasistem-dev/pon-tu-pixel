@@ -44,6 +44,30 @@ Son ideas, no promesas. ¿Qué le agregarías tú? Escríbelo en *Issues*.
 
 Cómo se hizo, con fallas y soluciones: [`COMO-SE-HIZO.md`](COMO-SE-HIZO.md). Quién aportó qué: [`CREDITOS.md`](CREDITOS.md).
 
+## Qué necesitas
+
+**Para ver la película:** nada especial. Cualquier aparato que reproduzca video. Mejor con audífonos.
+
+| | Baila con Lupe | Motor de la película |
+|---|---|---|
+| **Sistema** | Uno con Chrome o Edge al día | Windows 11 |
+| **Tarjeta de video** | La que traiga tu equipo, con WebGL 2 | NVIDIA con 6 GB |
+| **Memoria** | 8 GB (estimado) | 16 GB |
+| **Espacio libre** | 25 MB | 10 GB, más lo que pesen tus tomas (estimado) |
+| **Cámara** | Cualquiera. Pide 720p y acepta menos. También hay modo sin cámara | No usa |
+| **Programas** | Python 3, solo para abrirlo en tu equipo | Python 3.13, FFmpeg y `requirements.txt` |
+| **Internet** | Solo para descargarlo | Solo para descargarlo e instalar |
+
+**Dónde lo probamos:** una portátil con Windows 11, Intel i7-10870H, 16 GB de memoria y NVIDIA RTX 3060 de 6 GB. Edge 159, Python 3.13, PyTorch 2.14 y FFmpeg 9.
+
+**Lo que falta probar:** computadoras más sencillas, Mac, Linux y celulares. Lo marcado como *estimado* no está medido. Si lo pruebas en otro equipo, cuéntanos en *Issues* cómo te fue.
+
+**Si tu equipo va justo**
+- En el motor, filma una parte a la vez. Con tres juntas se llenaron los 6 GB y una se congeló.
+- En el baile, cierra otras pestañas y juega con buena luz, para que la cámara te vea completo.
+
+**Requirements (English):** the dance game needs an up-to-date Chrome or Edge with WebGL 2; a webcam is optional. The film engine needs Windows, an NVIDIA GPU with 6 GB, 16 GB of RAM, Python 3.13 and FFmpeg. Mac, Linux and phones are untested.
+
 ## Baila con Lupe
 ![Lupe bailando con dos personas hechas de puntos](img/baile.jpg)
 
@@ -55,7 +79,7 @@ Abre `http://127.0.0.1:8151` en Chrome o Edge. De una a cuatro personas. Tambié
 Pruebas de las reglas, con Node.js: `cd baile/pruebas` y `node prueba2.mjs`.
 
 ## El motor de la película
-Necesita Python 3.11 o más nuevo, una tarjeta NVIDIA con 6 GB, FFmpeg y lo de `requirements.txt`.
+Revisa antes [qué necesitas](#qué-necesitas). Después instala lo de Python con `pip install -r requirements.txt`. Para usar la tarjeta NVIDIA, PyTorch debe ser la versión con CUDA: la escoges en [pytorch.org](https://pytorch.org/get-started/locally/).
 
 1. Cambia `C:/PROYECTO` por tu carpeta.
 2. Pon tus propias tomas y prepáralas con `toma.py`.
